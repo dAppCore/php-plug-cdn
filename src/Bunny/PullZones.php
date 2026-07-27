@@ -88,7 +88,7 @@ class PullZones implements ManagesPullZones
     protected function call(string $method, string $path, array $payload = []): Response
     {
         if (! $this->isConfigured()) {
-            return Response::error('Bunny account API key is not configured (cdn.bunny.api_key).');
+            return $this->error('Bunny account API key is not configured (cdn.bunny.api_key).');
         }
 
         try {
@@ -101,7 +101,14 @@ class PullZones implements ManagesPullZones
                 ? $request->get($this->baseUrl.$path, $payload)
                 : $request->{$method}($this->baseUrl.$path, $payload);
         } catch (\Throwable $e) {
-            return Response::error('Bunny request failed: '.$e->getMessage());
+            return $this->error('Bunny request failed: '.$e->getMessage());
+        }
+
+        if ($response->status() === 401) {
+            // Worth naming, because the usual cause is reaching for the
+            // storage zone password instead of the account key. Reported as
+            // unauthorised so a caller can tell "wrong key" from "bad request".
+            return $this->unauthorized('Bunny rejected the account API key.');
         }
 
         if ($response->failed()) {
@@ -112,9 +119,11 @@ class PullZones implements ManagesPullZones
                 ? ($body['Message'] ?? $body['message'] ?? $response->body())
                 : $response->body();
 
-            return Response::error("Bunny returned HTTP {$response->status()}: ".mb_substr((string) $why, 0, 200));
+            return $this->error("Bunny returned HTTP {$response->status()}: ".mb_substr((string) $why, 0, 200));
         }
 
-        return Response::success($response->json() ?? []);
+        // Handed back whole under 'items' so a caller never has to guess
+        // whether an endpoint returned an object or a list.
+        return $this->ok(['items' => $response->json() ?? []]);
     }
 }
