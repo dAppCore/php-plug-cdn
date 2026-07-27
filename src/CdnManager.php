@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Core\Plug\Cdn;
 
 use Core\Plug\Cdn\Contract\HasStats;
+use Core\Plug\Cdn\Contract\ManagesPullZones;
 use Core\Plug\Cdn\Contract\Purgeable;
 use InvalidArgumentException;
 
@@ -34,6 +35,7 @@ class CdnManager
         'bunny' => [
             'purge' => Bunny\Purge::class,
             'stats' => Bunny\Stats::class,
+            'pullZones' => Bunny\PullZones::class,
         ],
     ];
 
@@ -86,6 +88,14 @@ class CdnManager
     public function stats(): HasStats
     {
         return $this->resolve('stats');
+    }
+
+    /**
+     * Pull zone lifecycle — the edge in front of one origin.
+     */
+    public function pullZones(): ManagesPullZones
+    {
+        return $this->resolve('pullZones');
     }
 
     /**
