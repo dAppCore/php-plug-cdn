@@ -26,9 +26,9 @@ class PullZones implements ManagesPullZones
     use BuildsResponse;
     use UsesHttp;
 
-    protected string $apiKey;
+    protected const BASE_URL = 'https://api.bunny.net';
 
-    protected string $baseUrl = 'https://api.bunny.net';
+    protected readonly string $apiKey;
 
     public function __construct(?string $apiKey = null)
     {
@@ -98,8 +98,8 @@ class PullZones implements ManagesPullZones
             ])->timeout(30);
 
             $response = $method === 'get'
-                ? $request->get($this->baseUrl.$path, $payload)
-                : $request->{$method}($this->baseUrl.$path, $payload);
+                ? $request->get(self::BASE_URL.$path, $payload)
+                : $request->{$method}(self::BASE_URL.$path, $payload);
         } catch (\Throwable $e) {
             return $this->error('Bunny request failed: '.$e->getMessage());
         }

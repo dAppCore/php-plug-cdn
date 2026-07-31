@@ -24,11 +24,11 @@ class Stats implements HasStats
     use BuildsResponse;
     use UsesHttp;
 
-    protected string $apiKey;
+    protected const BASE_URL = 'https://api.bunny.net';
 
-    protected string $pullZoneId;
+    protected readonly string $apiKey;
 
-    protected string $baseUrl = 'https://api.bunny.net';
+    protected readonly string $pullZoneId;
 
     public function __construct(?string $apiKey = null, ?string $pullZoneId = null)
     {
@@ -68,7 +68,7 @@ class Stats implements HasStats
 
             $response = $this->http()
                 ->withHeaders(['AccessKey' => $this->apiKey])
-                ->get("{$this->baseUrl}/statistics", $params);
+                ->get(self::BASE_URL.'/statistics', $params);
 
             return $this->fromHttp($response, fn (array $data) => [
                 'total_bandwidth' => $data['TotalBandwidthUsed'] ?? 0,

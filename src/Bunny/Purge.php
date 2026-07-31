@@ -24,11 +24,11 @@ class Purge implements Purgeable
     use BuildsResponse;
     use UsesHttp;
 
-    protected string $apiKey;
+    protected const BASE_URL = 'https://api.bunny.net';
 
-    protected string $pullZoneId;
+    protected readonly string $apiKey;
 
-    protected string $baseUrl = 'https://api.bunny.net';
+    protected readonly string $pullZoneId;
 
     public function __construct(?string $apiKey = null, ?string $pullZoneId = null)
     {
@@ -69,7 +69,7 @@ class Purge implements Purgeable
             foreach ($urls as $url) {
                 $response = $this->http()
                     ->withHeaders(['AccessKey' => $this->apiKey])
-                    ->post("{$this->baseUrl}/purge", ['url' => $url]);
+                    ->post(self::BASE_URL.'/purge', ['url' => $url]);
 
                 if (! $response->successful()) {
                     $failed[] = $url;
@@ -112,7 +112,7 @@ class Purge implements Purgeable
         try {
             $response = $this->http()
                 ->withHeaders(['AccessKey' => $this->apiKey])
-                ->post("{$this->baseUrl}/pullzone/{$this->pullZoneId}/purgeCache");
+                ->post(self::BASE_URL."/pullzone/{$this->pullZoneId}/purgeCache");
 
             return $this->fromHttp($response, fn () => ['purged' => 'all']);
         } catch (\Exception $e) {
@@ -136,7 +136,7 @@ class Purge implements Purgeable
         try {
             $response = $this->http()
                 ->withHeaders(['AccessKey' => $this->apiKey])
-                ->post("{$this->baseUrl}/pullzone/{$this->pullZoneId}/purgeCache", [
+                ->post(self::BASE_URL."/pullzone/{$this->pullZoneId}/purgeCache", [
                     'CacheTag' => $tag,
                 ]);
 

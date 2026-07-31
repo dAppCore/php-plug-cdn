@@ -79,7 +79,7 @@ class CdnManager
      */
     public function purge(): Purgeable
     {
-        return $this->resolve('purge');
+        return $this->resolve('purge', Purgeable::class);
     }
 
     /**
@@ -87,7 +87,7 @@ class CdnManager
      */
     public function stats(): HasStats
     {
-        return $this->resolve('stats');
+        return $this->resolve('stats', HasStats::class);
     }
 
     /**
@@ -95,7 +95,7 @@ class CdnManager
      */
     public function pullZones(): ManagesPullZones
     {
-        return $this->resolve('pullZones');
+        return $this->resolve('pullZones', ManagesPullZones::class);
     }
 
     /**
@@ -131,11 +131,12 @@ class CdnManager
     /**
      * Resolve an operation class for the current driver.
      *
-     * @template T
+     * @template T of object
      *
+     * @param  class-string<T>  $expected
      * @return T
      */
-    protected function resolve(string $operation): object
+    protected function resolve(string $operation, string $expected): object
     {
         if (! isset($this->drivers[$this->defaultDriver])) {
             throw new InvalidArgumentException("CDN driver [{$this->defaultDriver}] not registered.");
@@ -149,6 +150,12 @@ class CdnManager
 
         $class = $this->drivers[$this->defaultDriver][$operation];
 
-        return new $class;
+        if (! is_a($class, $expected, true)) {
+            throw new InvalidArgumentException(
+                "Operation [{$operation}] for CDN driver [{$this->defaultDriver}] must implement {$expected}, got {$class}."
+            );
+        }
+
+        return new $class();
     }
 }
